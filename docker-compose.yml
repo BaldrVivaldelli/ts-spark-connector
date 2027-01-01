@@ -15,9 +15,12 @@ services:
       SPARK_CONNECT_BACKEND_PORT: "15003"
       SPARK_CONNECT_TLS_ENABLED: "true"
       SPARK_NO_DAEMONIZE: "true"
+    # Published on the loopback interface only. Without the address Docker
+    # publishes on every interface, and host firewalls such as ufw do not
+    # filter Docker-published ports.
     ports:
-      - "15002:15002"   # Spark Connect gRPC
-      - "4040:4040"     # Spark UI
+      - "127.0.0.1:15002:15002"   # Spark Connect gRPC
+      - "127.0.0.1:4040:4040"     # Spark UI
     volumes:
       - ./example_data:/data:ro          # Input fixtures
       - spark-output:/data/dest           # Writable Parquet/CSV/JSON/ORC output
