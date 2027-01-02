@@ -133,7 +133,6 @@
     "@typescript-eslint/parser": "^8.65.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^5.0.1",
-    "conventional-changelog-conventionalcommits": "^9.3.1",
     "eslint": "^10.8.0",
     "fast-check": "5.0.1",
     "globals": "^17.7.0",
