@@ -15,7 +15,7 @@
  * **Validates: Requirements 6.1, 6.2, 6.3**
  */
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 // ---------------------------------------------------------------------------
 // Runtime model of the schema and of inferJoinSchema (mirrors the design)
@@ -162,8 +162,8 @@ const overlappingSchemas: fc.Arbitrary<{
 // ---------------------------------------------------------------------------
 
 describe("inferJoinSchema — Property 4: join disjunto sin pérdida", () => {
-    it("keys(Joined) = keys(L) ∪ keys(R) and no column is ambiguous", () => {
-        fc.assert(
+    it("keys(Joined) = keys(L) ∪ keys(R) and no column is ambiguous", async () => {
+        await fc.assert(
             fc.property(disjointSchemas, ({ L, R }) => {
                 const joined = inferJoinSchema(L, R);
 
@@ -190,8 +190,8 @@ describe("inferJoinSchema — Property 4: join disjunto sin pérdida", () => {
 // ---------------------------------------------------------------------------
 
 describe("inferJoinSchema — Property 5: join con colisión es seguro", () => {
-    it("collided columns become the ambiguous marker; disjoint columns keep their types", () => {
-        fc.assert(
+    it("collided columns become the ambiguous marker; disjoint columns keep their types", async () => {
+        await fc.assert(
             fc.property(overlappingSchemas, ({ L, R, shared, leftOnly, rightOnly }) => {
                 const joined = inferJoinSchema(L, R);
 
@@ -218,8 +218,8 @@ describe("inferJoinSchema — Property 5: join con colisión es seguro", () => {
         );
     });
 
-    it("a column is ambiguous in the result iff it exists on both sides", () => {
-        fc.assert(
+    it("a column is ambiguous in the result iff it exists on both sides", async () => {
+        await fc.assert(
             fc.property(overlappingSchemas, ({ L, R }) => {
                 const joined = inferJoinSchema(L, R);
                 for (const n of Object.keys(joined)) {

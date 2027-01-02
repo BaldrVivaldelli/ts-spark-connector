@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   schema,
   TOKEN_TO_DDL,
@@ -99,8 +99,8 @@ const schemaDefArb: fc.Arbitrary<Record<string, FieldToken>> = fc.dictionary(nam
 // ---------------------------------------------------------------------------
 
 describe("Property 9: nullabilidad consistente — DDL", () => {
-  it("'?' ∈ token ⟺ ausencia de NOT NULL; '?' ∉ token ⟺ NOT NULL", () => {
-    fc.assert(
+  it("'?' ∈ token ⟺ ausencia de NOT NULL; '?' ∉ token ⟺ NOT NULL", async () => {
+    await fc.assert(
       fc.property(schemaDefArb, (def) => {
         const ddl = schema(def).toDDL();
 
