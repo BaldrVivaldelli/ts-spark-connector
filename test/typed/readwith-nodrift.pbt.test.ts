@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { SparkSession } from "../../src";
 import {
   schema,
@@ -127,8 +127,8 @@ const sess = SparkSession.builder().getOrCreate();
 // ---------------------------------------------------------------------------
 
 describe("Property 8: sin drift en readWith — el plan lleva la misma declaración que el tipo", () => {
-  it("inyecta en proto.read.data_source.schema exactamente schema(def).toDDL()", () => {
-    fc.assert(
+  it("inyecta en proto.read.data_source.schema exactamente schema(def).toDDL()", async () => {
+    await fc.assert(
       fc.property(schemaDefArb, (def) => {
         const declared = schema(def);
         const df = sess.read.readWith(declared, "csv", "/tmp/x.csv");
@@ -142,8 +142,8 @@ describe("Property 8: sin drift en readWith — el plan lleva la misma declaraci
     );
   });
 
-  it("conserva format/paths junto al schema declarado en el plan", () => {
-    fc.assert(
+  it("conserva format/paths junto al schema declarado en el plan", async () => {
+    await fc.assert(
       fc.property(schemaDefArb, (def) => {
         const declared = schema(def);
         const df = sess.read.readWith(declared, "csv", "/tmp/x.csv");
@@ -163,8 +163,8 @@ describe("Property 8: sin drift en readWith — el plan lleva la misma declaraci
   // P8.b — Cada columna del DDL es función pura de TOKEN_TO_DDL[base] + nullab.
   //         (Requirement 4.1: misma fuente de verdad token→DDL que token→TS)
   // -------------------------------------------------------------------------
-  it("cada columna del DDL deriva de TOKEN_TO_DDL[base] con NOT NULL sii no-nullable", () => {
-    fc.assert(
+  it("cada columna del DDL deriva de TOKEN_TO_DDL[base] con NOT NULL sii no-nullable", async () => {
+    await fc.assert(
       fc.property(schemaDefArb, (def) => {
         const declared = schema(def);
         const df = sess.read.readWith(declared, "csv", "/tmp/x.csv");

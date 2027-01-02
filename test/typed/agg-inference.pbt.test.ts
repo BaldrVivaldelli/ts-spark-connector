@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 /**
  * Property 6: Inferencia de agregación.
@@ -171,8 +171,8 @@ const aggCaseArb: fc.Arbitrary<AggCase> = schemaArb.chain((schema) => {
 // ---------------------------------------------------------------------------
 
 describe("Property 6: inferencia de agregación (runtime model of Aggregated<S, K, A>)", () => {
-    it("el conjunto de claves del resultado no depende del orden de las claves de agrupación", () => {
-        fc.assert(
+    it("el conjunto de claves del resultado no depende del orden de las claves de agrupación", async () => {
+        await fc.assert(
             fc.property(aggCaseArb, ({ schema, groupKeys, permutedGroupKeys, aggs }) => {
                 const a = inferAggSchema(schema, groupKeys, aggs);
                 const b = inferAggSchema(schema, permutedGroupKeys, aggs);
@@ -186,8 +186,8 @@ describe("Property 6: inferencia de agregación (runtime model of Aggregated<S, 
         );
     });
 
-    it("dom(resultado) === set(keys) ∪ set(aliases)", () => {
-        fc.assert(
+    it("dom(resultado) === set(keys) ∪ set(aliases)", async () => {
+        await fc.assert(
             fc.property(aggCaseArb, ({ schema, groupKeys, aggs }) => {
                 const result = inferAggSchema(schema, groupKeys, aggs);
                 const expected = setOf([
@@ -199,8 +199,8 @@ describe("Property 6: inferencia de agregación (runtime model of Aggregated<S, 
         );
     });
 
-    it("las claves de agrupación conservan su tipo original (S'[k] === S[k])", () => {
-        fc.assert(
+    it("las claves de agrupación conservan su tipo original (S'[k] === S[k])", async () => {
+        await fc.assert(
             fc.property(aggCaseArb, ({ schema, groupKeys, aggs }) => {
                 const result = inferAggSchema(schema, groupKeys, aggs);
                 for (const k of groupKeys) {
@@ -210,8 +210,8 @@ describe("Property 6: inferencia de agregación (runtime model of Aggregated<S, 
         );
     });
 
-    it("cada alias de agregación mapea a su tipo de salida (S'[alias] === agg.outputType)", () => {
-        fc.assert(
+    it("cada alias de agregación mapea a su tipo de salida (S'[alias] === agg.outputType)", async () => {
+        await fc.assert(
             fc.property(aggCaseArb, ({ schema, groupKeys, aggs }) => {
                 const result = inferAggSchema(schema, groupKeys, aggs);
                 for (const agg of aggs) {
