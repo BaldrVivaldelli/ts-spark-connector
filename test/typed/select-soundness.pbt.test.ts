@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 /**
  * Property 3: Soundness de `select`.
@@ -115,8 +115,8 @@ const setOf = (keys: readonly string[]): Set<string> => new Set(keys);
 // ---------------------------------------------------------------------------
 
 describe("Property 3: soundness de select (runtime model of Selected<S, K>)", () => {
-    it("produce exactamente las claves seleccionadas (keys(select(S,K)) === set(K))", () => {
-        fc.assert(
+    it("produce exactamente las claves seleccionadas (keys(select(S,K)) === set(K))", async () => {
+        await fc.assert(
             fc.property(schemaAndSubsetArb, ([schema, keys]) => {
                 const result = select(schema, keys);
                 const resultKeys = setOf(Object.keys(result));
@@ -134,8 +134,8 @@ describe("Property 3: soundness de select (runtime model of Selected<S, K>)", ()
         );
     });
 
-    it("conserva el type-tag original de cada clave seleccionada", () => {
-        fc.assert(
+    it("conserva el type-tag original de cada clave seleccionada", async () => {
+        await fc.assert(
             fc.property(schemaAndSubsetArb, ([schema, keys]) => {
                 const result = select(schema, keys);
                 for (const k of keys) {
@@ -145,8 +145,8 @@ describe("Property 3: soundness de select (runtime model of Selected<S, K>)", ()
         );
     });
 
-    it("nunca incluye una clave fuera de keys(S)", () => {
-        fc.assert(
+    it("nunca incluye una clave fuera de keys(S)", async () => {
+        await fc.assert(
             fc.property(schemaAndSubsetArb, ([schema, keys]) => {
                 const result = select(schema, keys);
                 for (const k of Object.keys(result)) {
@@ -156,8 +156,8 @@ describe("Property 3: soundness de select (runtime model of Selected<S, K>)", ()
         );
     });
 
-    it("rechaza seleccionar una clave que no pertenece a keys(S) (espejo del error de compilación)", () => {
-        fc.assert(
+    it("rechaza seleccionar una clave que no pertenece a keys(S) (espejo del error de compilación)", async () => {
+        await fc.assert(
             fc.property(schemaAndOutsideKeyArb, ([schema, badKey]) => {
                 expect(() => select(schema, [badKey])).toThrow();
                 // y combinada con claves válidas, también falla
@@ -167,8 +167,8 @@ describe("Property 3: soundness de select (runtime model of Selected<S, K>)", ()
         );
     });
 
-    it("seleccionar todas las claves es la identidad sobre el schema", () => {
-        fc.assert(
+    it("seleccionar todas las claves es la identidad sobre el schema", async () => {
+        await fc.assert(
             fc.property(schemaArb, (schema) => {
                 const result = select(schema, Object.keys(schema));
                 expect(result).toEqual(schema);

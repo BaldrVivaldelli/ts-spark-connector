@@ -419,13 +419,18 @@ jobs:
       # that npmjs.com issues only to this repository's workflow.yml. That only
       # happens when publishConfig.registry is exactly https://registry.npmjs.org/
       # (trailing slash included); otherwise semantic-release skips the exchange.
+      #
+      # Node 26: semantic-release 26 and its plugins require Node.js 26.13 or
+      # later, and the 25 line runs on it too. Only this job needs it; the package
+      # itself still supports Node.js 22 and 24, which the other jobs test.
       - uses: actions/setup-node@v7
         if: steps.freshness.outputs.eligible == 'true'
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
 
-      # Trusted publishing and provenance need npm >= 11.5.1; Node 22 ships npm 10.x.
+      # Trusted publishing and provenance need npm >= 11.5.1. Node 26 ships npm 11
+      # already; the pin keeps this job on the same npm major as every other job.
       - name: Upgrade npm
         if: steps.freshness.outputs.eligible == 'true'
         run: |
@@ -480,9 +485,15 @@ jobs:
 
           # semantic-release exits 0 when it decides there is nothing to release, so
           # only a real publication leaves something on the registry to observe.
-          if grep -q "Published release" semantic-release.log; then
+          # Its success line reads "Published release X on ..." up to version 25 and
+          # "Release X published on ..." from version 26 on; a dry run says "would be
+          # published" and matches neither.
+          version="$(sed -n \
+            -e 's/.*Published release \([^ ]*\) on .*/\1/p' \
+            -e 's/.*Release \([^ ]*\) published on .*/\1/p' \
+            semantic-release.log | tail -1)"
+          if [ -n "$version" ]; then
             echo "released=true" >> "$GITHUB_OUTPUT"
-            version="$(sed -n 's/.*Published release \([^ ]*\) on .*/\1/p' semantic-release.log | tail -1)"
             echo "version=$version" >> "$GITHUB_OUTPUT"
             echo "published $version"
           else
