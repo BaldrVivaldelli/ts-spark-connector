@@ -164,6 +164,14 @@
       "optional": true
     }
   },
+  "overrides": {
+    "@microsoft/api-extractor": {
+      "semver": "^7.8.6"
+    },
+    "@rushstack/node-core-library": {
+      "semver": "^7.8.6"
+    }
+  },
   "release": {
     "branches": [
       "main"

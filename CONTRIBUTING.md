@@ -16,6 +16,10 @@ Thanks for considering a contribution to **ts-spark-connector**!
    `.githooks`), whose pre-commit hook scans every commit for secrets; see
    below.
 
+   On Node.js 22 and 24, `npm ci` prints `EBADENGINE` warnings for
+   semantic-release and its plugins. They are expected: those packages require
+   Node.js 26 and only run in the release job, which uses it.
+
 ## Keeping secrets out of the repository
 
 The repository, its pull requests and its CI logs are public, and a secret
@@ -66,6 +70,19 @@ lists what to keep out of commits, pull requests and logs.
 - Function library: `functions` is generated from `scripts/functions/catalog.mjs`;
   edit the catalog (or `src/functions/special.ts` for hand-written functions)
   and run `npm run functions:generate`
+
+## Dependency overrides
+
+`package.json` carries one `overrides` block. API Extractor and the Rush Stack
+library under it pin `semver` to `~7.7.4`, which has an open advisory
+(GHSA-rfgr-cjwv-66j6), so the override lifts both to the fixed 7.8 line. Remove
+it once `@microsoft/api-extractor` accepts semver 7.8 on its own.
+
+`npm audit` still reports findings in the development dependencies that no
+update can clear yet: libraries bundled inside the `npm` package that
+`@semantic-release/npm` depends on, and the minimatch 10 that typedoc requires
+(typedoc 0.28 does not run on minimatch 11). `npm audit --omit=dev`, which CI
+enforces, reports none.
 
 ## Testing
 
